@@ -10,10 +10,10 @@ import { useLive } from "@/context/Live";
 import { useToast } from "@/context/Toast";
 import { PageHeader } from "@/components/Shell";
 import { PostList } from "@/components/PostList";
+import { ProfileEditor } from "@/components/ProfileEditor";
 import { Avatar } from "@/components/Avatar";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { getSupabase } from "@/lib/supabase";
-import { AVATARS } from "@/lib/avatar";
 import { usePosts } from "@/hooks/usePosts";
 import { useFollows } from "@/hooks/useFollows";
 
@@ -21,14 +21,12 @@ type Profile = { id: string; display_name: string; avatar: string; bio: string; 
 
 export default function ProfilePage() {
   const { id } = useParams<{ id: string }>();
-  const { ghost, setAvatar } = useGhostCtx();
+  const { ghost } = useGhostCtx();
   const { online } = useLive();
   const toast = useToast();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [missing, setMissing] = useState(false);
-  const [picking, setPicking] = useState(false);
   const [editing, setEditing] = useState(false);
-  const [bio, setBio] = useState("");
   const [tab, setTab] = useState<"Posts" | "Replies">("Posts");
   const [counts, setCounts] = useState({ followers: 0, following: 0 });
   const mine = ghost?.id === id;
@@ -43,10 +41,8 @@ export default function ProfilePage() {
     if (!ghost) return;
     const supabase = getSupabase();
     supabase.from("profiles").select("*").eq("id", id).maybeSingle().then(({ data }) => {
-      if (data) {
-        setProfile(data as Profile);
-        setBio((data as Profile).bio ?? "");
-      } else setMissing(true);
+      if (data) setProfile(data as Profile);
+      else setMissing(true);
     });
   }, [ghost, id]);
 
@@ -70,22 +66,11 @@ export default function ProfilePage() {
     };
   }, [ghost, id]);
 
-  async function saveBio() {
-    const text = bio.trim().slice(0, 160);
-    const { error } = await getSupabase().from("profiles").update({ bio: text }).eq("id", id);
-    if (error) toast(error.message, "error");
-    else {
-      setProfile((p) => (p ? { ...p, bio: text } : p));
-      setEditing(false);
-      toast("Bio saved", "success");
-    }
-  }
-
   const avatar = mine ? ghost?.avatar : profile?.avatar;
 
   return (
     <>
-      <PageHeader title={profile?.display_name ?? "Profile"} back="/" />
+      <PageHeader title={(mine ? ghost?.name : profile?.display_name) ?? "Profile"} back="/" />
       {missing && <p className="p-8 text-center text-zinc-500">No such ghost.</p>}
       {profile && (
         <section className="relative border-b border-white/10">
@@ -98,20 +83,12 @@ export default function ProfilePage() {
                 </motion.div>
               </div>
               {mine ? (
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => setPicking((v) => !v)}
-                    className="rounded-full border border-white/30 px-4 py-1.5 text-sm font-bold text-white hover:bg-white/10"
-                  >
-                    Avatar
-                  </button>
-                  <button
-                    onClick={() => setEditing((v) => !v)}
-                    className="flex items-center gap-1.5 rounded-full border border-white/30 px-4 py-1.5 text-sm font-bold text-white hover:bg-white/10"
-                  >
-                    <PencilSimple size={16} /> Bio
-                  </button>
-                </div>
+                <button
+                  onClick={() => setEditing(true)}
+                  className="flex items-center gap-1.5 rounded-full border border-white/30 px-4 py-1.5 text-sm font-bold text-white hover:bg-white/10"
+                >
+                  <PencilSimple size={16} /> Edit profile
+                </button>
               ) : (
                 <div className="flex gap-2">
                   <Link
@@ -137,51 +114,9 @@ export default function ProfilePage() {
               )}
             </div>
 
-            <h2 className="mt-3 text-2xl font-black text-white">{profile.display_name}</h2>
+            <h2 className="mt-3 text-2xl font-black text-white">{mine ? ghost?.name : profile.display_name}</h2>
             <p className="text-sm text-zinc-500">Anonymous ghost{online.has(profile.id) ? " · online now" : ""}</p>
-            {profile.bio && !editing && <p className="mt-2 text-white">{profile.bio}</p>}
-
-            <AnimatePresence>
-              {mine && editing && (
-                <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
-                  <textarea
-                    value={bio}
-                    onChange={(e) => setBio(e.target.value.slice(0, 160))}
-                    rows={2}
-                    placeholder="Write a short bio (160 chars)"
-                    className="mt-3 w-full resize-none rounded-2xl border border-white/15 bg-white/[0.04] p-3 text-white outline-none focus:border-accent"
-                  />
-                  <button onClick={saveBio} className="mt-2 rounded-full bg-accent px-5 py-1.5 text-sm font-black text-black">
-                    Save
-                  </button>
-                </motion.div>
-              )}
-              {mine && picking && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="overflow-hidden"
-                >
-                  <div className="mt-3 grid grid-cols-8 gap-2">
-                    {AVATARS.map((a) => (
-                      <motion.button
-                        key={a}
-                        whileHover={{ scale: 1.2 }}
-                        whileTap={{ scale: 0.85 }}
-                        onClick={() => {
-                          setAvatar(a);
-                          setPicking(false);
-                        }}
-                        className={`rounded-xl py-2 text-2xl ${a === avatar ? "bg-white/15" : "hover:bg-white/10"}`}
-                      >
-                        {a}
-                      </motion.button>
-                    ))}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {(mine ? ghost?.bio : profile.bio) && <p className="mt-2 text-white">{mine ? ghost?.bio : profile.bio}</p>}
 
             <div className="mt-3 flex gap-5 text-sm text-zinc-400">
               <span><b className="text-white"><AnimatedNumber value={counts.following} /></b> Following</span>
@@ -190,6 +125,8 @@ export default function ProfilePage() {
           </div>
         </section>
       )}
+
+      <AnimatePresence>{mine && editing && <ProfileEditor mode="edit" onClose={() => setEditing(false)} />}</AnimatePresence>
 
       <div className="flex border-b border-white/10">
         {(["Posts", "Replies"] as const).map((t) => (

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { ChatCircle, Heart, LinkSimple, Trash } from "@phosphor-icons/react";
+import { ChatCircle, Crown, Heart, LinkSimple, Trash } from "@phosphor-icons/react";
 import { Avatar } from "@/components/Avatar";
 import { RichText } from "@/components/RichText";
 import { useLive } from "@/context/Live";
@@ -32,7 +32,7 @@ export function PostCard({
 }) {
   const router = useRouter();
   const toast = useToast();
-  const { online } = useLive();
+  const { online, crownId } = useLive();
   const [confirm, setConfirm] = useState(false);
   const name = post.profiles?.display_name ?? post.display_name;
   const m = meta ?? { likes: 0, replies: 0, liked: false };
@@ -83,6 +83,9 @@ export function PostCard({
           >
             {name}
           </Link>
+          {crownId === post.user_id && (
+            <Crown size={15} weight="fill" className="shrink-0 self-center text-amber-300" aria-label="Ghost of the day" />
+          )}
           <span className="shrink-0 text-zinc-500">· {timeAgo(post.created_at, now)}</span>
         </div>
         {post.parent_id && !focus && (

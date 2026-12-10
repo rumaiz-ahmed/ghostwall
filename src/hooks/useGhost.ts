@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { randomGhostName } from "@/lib/names";
 
-export type Ghost = { id: string; name: string; avatar: string };
+export type Ghost = { id: string; name: string; avatar: string; bio: string; onboarded: boolean };
+export type ProfilePatch = { name?: string; avatar?: string; bio?: string; onboarded?: boolean };
 
 // Ensures an (anonymous) session exists and the user has a profile.
 export function useGhost() {
@@ -27,20 +28,28 @@ export function useGhost() {
 
         const { data: existing } = await supabase
           .from("profiles")
-          .select("display_name, avatar")
+          .select("display_name, avatar, bio, onboarded")
           .eq("id", user.id)
           .maybeSingle();
 
-        let name = existing?.display_name as string | undefined;
-        let avatar = (existing?.avatar as string | undefined) ?? "👻";
-        if (!name) {
-          name = randomGhostName();
+        let g: Ghost;
+        if (existing) {
+          g = {
+            id: user.id,
+            name: existing.display_name,
+            avatar: existing.avatar ?? "👻",
+            bio: existing.bio ?? "",
+            onboarded: !!existing.onboarded,
+          };
+        } else {
+          // temporary random identity; the onboarding screen lets them make it their own
+          g = { id: user.id, name: randomGhostName(), avatar: "👻", bio: "", onboarded: false };
           const { error } = await supabase
             .from("profiles")
-            .upsert({ id: user.id, display_name: name, avatar });
+            .upsert({ id: g.id, display_name: g.name, avatar: g.avatar, onboarded: false });
           if (error) throw error;
         }
-        if (!cancelled) setGhost({ id: user.id, name, avatar });
+        if (!cancelled) setGhost(g);
       } catch (e) {
         if (!cancelled) setError(e instanceof Error ? e.message : "Sign-in failed");
       }
@@ -50,11 +59,31 @@ export function useGhost() {
     };
   }, []);
 
-  const setAvatar = useCallback(async (avatar: string) => {
-    setGhost((g) => (g ? { ...g, avatar } : g));
+  const saveProfile = useCallback(async (patch: ProfilePatch) => {
     const { data: { user } } = await getSupabase().auth.getUser();
-    if (user) await getSupabase().from("profiles").update({ avatar }).eq("id", user.id);
+    if (!user) return "Not signed in";
+    const row: Record<string, unknown> = {};
+    if (patch.name !== undefined) row.display_name = patch.name;
+    if (patch.avatar !== undefined) row.avatar = patch.avatar;
+    if (patch.bio !== undefined) row.bio = patch.bio;
+    if (patch.onboarded !== undefined) row.onboarded = patch.onboarded;
+    const { error } = await getSupabase().from("profiles").update(row).eq("id", user.id);
+    if (error) return error.message;
+    setGhost((g) =>
+      g
+        ? {
+            ...g,
+            name: patch.name ?? g.name,
+            avatar: patch.avatar ?? g.avatar,
+            bio: patch.bio ?? g.bio,
+            onboarded: patch.onboarded ?? g.onboarded,
+          }
+        : g,
+    );
+    return null;
   }, []);
 
-  return { ghost, error, setAvatar };
+  const setAvatar = useCallback((avatar: string) => saveProfile({ avatar }).then(() => {}), [saveProfile]);
+
+  return { ghost, error, setAvatar, saveProfile };
 }

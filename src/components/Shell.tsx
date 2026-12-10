@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   Bell,
   ChatCircle,
+  Crown,
   GameController,
   Ghost,
   House,
@@ -20,6 +21,7 @@ import { ToastProvider } from "@/context/Toast";
 import { LiveProvider, useLive } from "@/context/Live";
 import { Avatar } from "@/components/Avatar";
 import { Rail } from "@/components/Rail";
+import { ProfileEditor } from "@/components/ProfileEditor";
 
 type Item = {
   href: string;
@@ -27,6 +29,7 @@ type Item = {
   icon: Icon;
   match: (p: string) => boolean;
   badge?: number;
+  desktopOnly?: boolean;
 };
 
 function useItems(): Item[] {
@@ -34,6 +37,7 @@ function useItems(): Item[] {
   const { chatUnread, notifUnread } = useLive();
   return [
     { href: "/", label: "Home", icon: House, match: (p) => p === "/" || p.startsWith("/post") },
+    { href: "/ghosts", label: "Ghosts", icon: Crown, match: (p) => p.startsWith("/ghosts"), desktopOnly: true },
     { href: "/search", label: "Search", icon: MagnifyingGlass, match: (p) => p.startsWith("/search") },
     { href: "/notifications", label: "Alerts", icon: Bell, match: (p) => p.startsWith("/notifications"), badge: notifUnread },
     { href: "/chats", label: "Chats", icon: ChatCircle, match: (p) => p.startsWith("/chats"), badge: chatUnread },
@@ -112,7 +116,7 @@ function Nav() {
       </aside>
 
       <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-white/10 bg-black/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
-        {items.map((i) => {
+        {items.filter((i) => !i.desktopOnly).map((i) => {
           const on = i.match(path);
           return (
             <Link key={i.label} href={i.href} className="relative flex flex-1 items-center justify-center py-3">
@@ -135,6 +139,11 @@ function Nav() {
   );
 }
 
+function OnboardingGate() {
+  const { ghost } = useGhostCtx();
+  return <AnimatePresence>{ghost && !ghost.onboarded && <ProfileEditor mode="create" />}</AnimatePresence>;
+}
+
 function Page({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   return (
@@ -154,6 +163,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <GhostProvider>
       <ToastProvider>
         <LiveProvider>
+          <OnboardingGate />
           <div className="mx-auto flex min-h-screen w-full max-w-6xl">
             <Suspense fallback={<div className="hidden w-20 shrink-0 md:block xl:w-64" />}>
               <Nav />

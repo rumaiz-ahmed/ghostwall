@@ -9,6 +9,7 @@ import { getSupabase } from "@/lib/supabase";
 import { useGhostCtx } from "@/context/Ghost";
 import { useLive } from "@/context/Live";
 import { Avatar } from "@/components/Avatar";
+import { GhostOfDay } from "@/components/GhostOfDay";
 import { topTags } from "@/lib/text";
 
 type Prof = { id: string; display_name: string; avatar: string };
@@ -76,6 +77,8 @@ export function Rail() {
           className="w-full bg-transparent text-sm text-white placeholder-zinc-600 outline-none"
         />
       </form>
+
+      <GhostOfDay compact />
 
       <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-4">
         <h2 className="mb-3 flex items-center gap-2 text-lg font-black text-white">

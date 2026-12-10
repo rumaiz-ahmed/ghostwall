@@ -7,6 +7,7 @@ import { useToast } from "@/context/Toast";
 
 type Live = {
   online: Set<string>;
+  crownId: string | null;
   chatUnread: number;
   notifUnread: number;
   markChatRead: (otherId: string) => void;
@@ -16,6 +17,7 @@ type Live = {
 
 const Ctx = createContext<Live>({
   online: new Set(),
+  crownId: null,
   chatUnread: 0,
   notifUnread: 0,
   markChatRead: () => {},
@@ -31,6 +33,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
   const { ghost } = useGhostCtx();
   const toast = useToast();
   const [online, setOnline] = useState<Set<string>>(new Set());
+  const [crownId, setCrownId] = useState<string | null>(null);
   const [chatUnread, setChatUnread] = useState(0);
   const [notifUnread, setNotifUnread] = useState(0);
 
@@ -78,6 +81,12 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
         .gt("created_at", since),
     ]);
     setNotifUnread((likes.count ?? 0) + (replies.count ?? 0) + (follows.count ?? 0));
+
+    const { data: lb } = await supabase.rpc("ghost_leaderboard", {
+      since: new Date(Date.now() - 24 * 3600 * 1000).toISOString(),
+      lim: 1,
+    });
+    setCrownId((lb as { user_id: string }[] | null)?.[0]?.user_id ?? null);
   }, [ghost]);
 
   const markChatRead = useCallback(
@@ -139,7 +148,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
   }, [ghost, refreshBadges, toast]);
 
   return (
-    <Ctx.Provider value={{ online, chatUnread, notifUnread, markChatRead, markNotifsSeen, refreshBadges }}>
+    <Ctx.Provider value={{ online, crownId, chatUnread, notifUnread, markChatRead, markNotifsSeen, refreshBadges }}>
       {children}
     </Ctx.Provider>
   );

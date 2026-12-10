@@ -7,6 +7,7 @@ import { UserPlus } from "@phosphor-icons/react";
 import { useGhostCtx } from "@/context/Ghost";
 import { PageHeader } from "@/components/Shell";
 import { HotTake } from "@/components/HotTake";
+import { GhostOfDay } from "@/components/GhostOfDay";
 import { Composer } from "@/components/Composer";
 import { PostList } from "@/components/PostList";
 import { usePosts } from "@/hooks/usePosts";
@@ -34,7 +35,8 @@ export default function Home() {
           Couldn&apos;t join: {error}
         </p>
       )}
-      <div className="border-b border-white/10 p-4">
+      <div className="space-y-3 border-b border-white/10 p-4">
+        <GhostOfDay />
         <HotTake ghostId={ghost?.id} ready={!!ghost} />
       </div>
       {ghost && <Composer ghost={ghost} />}

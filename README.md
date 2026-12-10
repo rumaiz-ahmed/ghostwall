@@ -7,6 +7,8 @@ Anonymous, real-time social app. No sign-up: open the site, get a random ghost n
 - **Notifications**: likes, replies and follows, with unread badges
 - **Chats**: private 1:1 messages with online presence, typing indicator and unread markers
 - **Games**: multiplayer Tic-Tac-Toe, Connect Four and Rock Paper Scissors with a live lobby, plus a solo Reaction Race leaderboard
+- **Onboarding**: new ghosts create their anonymous profile (name, emoji, bio). No photos, no media, no real identity
+- **Ghost of the Day**: a daily crown for the most active ghost, plus a Hall of Ghosts leaderboard (24 hours / 7 days)
 - **Profiles**: avatar, bio, follow/unfollow, follower counts, posts and replies tabs
 - **UI**: Phosphor icons and Motion animations throughout
 - **/screen**: projector view with QR code, live vote bar and live feed
@@ -15,7 +17,8 @@ Stack: Next.js (App Router), Tailwind, Supabase (anonymous auth + Realtime), t3-
 
 ## Setup
 1. Supabase: Authentication > Providers > enable **Anonymous sign-ins**.
-2. Run `supabase/schema.sql`, `schema_v2.sql`, then `schema_v3.sql` in the SQL editor.
+2. Run `supabase/schema.sql`, `schema_v2.sql`, `schema_v3.sql`, then `schema_v4.sql` in the SQL editor.
+   Optional: run `supabase/seed.sql` for 12 fictional ghosts with posts and likes (`unseed.sql` removes them).
 3. Copy `.env.example` to `.env.local` and fill in the three values.
 4. `npm install && npm run dev`
 

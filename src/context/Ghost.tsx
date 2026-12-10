@@ -1,10 +1,20 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import { useGhost, type Ghost } from "@/hooks/useGhost";
+import { useGhost, type Ghost, type ProfilePatch } from "@/hooks/useGhost";
 
-type Ctx = { ghost: Ghost | null; error: string | null; setAvatar: (a: string) => Promise<void> };
-const GhostCtx = createContext<Ctx>({ ghost: null, error: null, setAvatar: async () => {} });
+type Ctx = {
+  ghost: Ghost | null;
+  error: string | null;
+  setAvatar: (a: string) => Promise<void>;
+  saveProfile: (p: ProfilePatch) => Promise<string | null>;
+};
+const GhostCtx = createContext<Ctx>({
+  ghost: null,
+  error: null,
+  setAvatar: async () => {},
+  saveProfile: async () => null,
+});
 
 export function GhostProvider({ children }: { children: React.ReactNode }) {
   const value = useGhost();
