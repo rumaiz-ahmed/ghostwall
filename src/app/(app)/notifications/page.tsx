@@ -47,7 +47,7 @@ export default function NotificationsPage() {
           .limit(30),
         supabase
           .from("posts")
-          .select("id, user_id, body, created_at, parent_id, parent:posts!parent_id!inner(user_id, body)")
+          .select("id, user_id, body, created_at, parent_id, parent:parent_id!inner(user_id, body)")
           .eq("parent.user_id", ghost.id)
           .neq("user_id", ghost.id)
           .order("created_at", { ascending: false })

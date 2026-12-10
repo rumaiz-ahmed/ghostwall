@@ -67,7 +67,7 @@ export function LiveProvider({ children }: { children: React.ReactNode }) {
         .gt("created_at", since),
       supabase
         .from("posts")
-        .select("id, parent:posts!parent_id!inner(user_id)", { count: "exact", head: true })
+        .select("id, parent:parent_id!inner(user_id)", { count: "exact", head: true })
         .eq("parent.user_id", ghost.id)
         .neq("user_id", ghost.id)
         .gt("created_at", since),
