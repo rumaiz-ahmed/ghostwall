@@ -32,8 +32,8 @@ export default function ThreadPage() {
   return (
     <>
       <PageHeader title="Thread" back={root?.parent_id ? `/post/${root.parent_id}` : "/"} />
-      {missing && <p className="p-8 text-center text-zinc-500">This post doesn&apos;t exist.</p>}
-      {root && <PostList posts={[root]} />}
+      {missing && <p className="p-8 text-center text-zinc-500">This post doesn&apos;t exist (or was deleted).</p>}
+      {root && <PostList posts={[root]} focusId={root.id} />}
       {root && ghost && (
         <Composer ghost={ghost} parentId={root.id} placeholder="Post your reply" cta="Reply" />
       )}

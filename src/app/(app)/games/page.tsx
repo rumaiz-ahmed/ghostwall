@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { motion } from "motion/react";
+import { ArrowRight, Lightning } from "@phosphor-icons/react";
 import { useGhostCtx } from "@/context/Ghost";
+import { useToast } from "@/context/Toast";
 import { PageHeader } from "@/components/Shell";
 import { getSupabase } from "@/lib/supabase";
 import { initialState, KINDS, type Game, type Kind } from "@/lib/games";
@@ -11,9 +14,9 @@ import { initialState, KINDS, type Game, type Kind } from "@/lib/games";
 export default function GamesPage() {
   const { ghost } = useGhostCtx();
   const router = useRouter();
+  const toast = useToast();
   const [games, setGames] = useState<Game[]>([]);
   const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const since = new Date(Date.now() - 3 * 3600 * 1000).toISOString();
@@ -42,77 +45,98 @@ export default function GamesPage() {
   async function create(kind: Kind) {
     if (!ghost || busy) return;
     setBusy(true);
-    setErr(null);
     const { data, error } = await getSupabase()
       .from("games")
       .insert({ kind, host_id: ghost.id, host_name: ghost.name, state: initialState(kind) })
       .select("id")
       .single();
     setBusy(false);
-    if (error) setErr(error.message);
+    if (error) toast(error.message, "error");
     else router.push(`/games/${data.id}`);
   }
 
-  const mine = games.filter(
-    (g) => g.status !== "finished" && (g.host_id === ghost?.id || g.guest_id === ghost?.id),
-  );
+  const mine = games.filter((g) => g.status !== "finished" && (g.host_id === ghost?.id || g.guest_id === ghost?.id));
   const open = games.filter((g) => g.status === "waiting" && g.host_id !== ghost?.id);
   const recent = games.filter((g) => g.status === "finished").slice(0, 8);
 
-  const Row = ({ g, cta }: { g: Game; cta: string }) => (
-    <Link
-      href={`/games/${g.id}`}
-      className="flex items-center gap-3 border-b border-white/10 px-4 py-3 hover:bg-white/[0.03]"
-    >
-      <span className="text-2xl">{KINDS[g.kind].icon}</span>
-      <div className="min-w-0 flex-1">
-        <div className="font-bold text-white">{KINDS[g.kind].title}</div>
-        <div className="truncate text-sm text-zinc-500">
-          {g.host_name}
-          {g.guest_name ? ` vs ${g.guest_name}` : " is waiting for an opponent"}
-        </div>
-      </div>
-      <span className="rounded-full border border-accent/50 px-3 py-1 text-sm font-bold text-accent">
-        {cta}
-      </span>
-    </Link>
+  const Row = ({ g, cta }: { g: Game; cta: string }) => {
+    const K = KINDS[g.kind];
+    return (
+      <motion.div layout initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }}>
+        <Link href={`/games/${g.id}`} className="flex items-center gap-3 border-b border-white/10 px-4 py-3 hover:bg-white/[0.03]">
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl" style={{ background: `${K.color}1f`, color: K.color }}>
+            <K.icon size={24} weight="bold" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="font-bold text-white">{K.title}</div>
+            <div className="truncate text-sm text-zinc-500">
+              {g.host_name}
+              {g.guest_name ? ` vs ${g.guest_name}` : " is waiting for an opponent"}
+            </div>
+          </div>
+          <span className="flex items-center gap-1 rounded-full border border-accent/50 px-3 py-1 text-sm font-bold text-accent">
+            {cta} <ArrowRight size={14} weight="bold" />
+          </span>
+        </Link>
+      </motion.div>
+    );
+  };
+
+  const H = ({ children }: { children: React.ReactNode }) => (
+    <h2 className="px-4 pt-5 pb-2 text-sm font-bold tracking-widest text-zinc-500 uppercase">{children}</h2>
   );
 
   return (
     <>
       <PageHeader title="Games" />
       <section className="grid gap-3 p-4 sm:grid-cols-2">
-        {(Object.keys(KINDS) as Kind[]).map((k) => (
-          <button
-            key={k}
-            onClick={() => create(k)}
-            disabled={!ghost || busy}
-            className="rounded-3xl border border-accent/30 bg-accent/[0.04] p-5 text-left transition hover:border-accent active:scale-[0.98] disabled:opacity-50"
+        {(Object.keys(KINDS) as Kind[]).map((k, i) => {
+          const K = KINDS[k];
+          return (
+            <motion.button
+              key={k}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.07, type: "spring", stiffness: 300, damping: 24 }}
+              whileHover={{ y: -4 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={() => create(k)}
+              disabled={!ghost || busy}
+              className="rounded-3xl border p-5 text-left disabled:opacity-50"
+              style={{ borderColor: `${K.color}55`, background: `linear-gradient(135deg, ${K.color}14, transparent)` }}
+            >
+              <K.icon size={38} weight="duotone" style={{ color: K.color }} />
+              <div className="mt-2 text-xl font-black text-white">{K.title}</div>
+              <div className="text-sm text-zinc-400">{K.blurb}</div>
+              <div className="mt-3 text-sm font-bold" style={{ color: K.color }}>+ Start a game</div>
+            </motion.button>
+          );
+        })}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.21, type: "spring", stiffness: 300, damping: 24 }}
+          whileHover={{ y: -4 }}
+          whileTap={{ scale: 0.97 }}
+        >
+          <Link
+            href="/games/reaction"
+            className="block h-full rounded-3xl border border-sky-400/40 p-5"
+            style={{ background: "linear-gradient(135deg, #38bdf814, transparent)" }}
           >
-            <div className="text-4xl">{KINDS[k].icon}</div>
-            <div className="mt-2 text-xl font-black text-white">{KINDS[k].title}</div>
-            <div className="text-sm text-zinc-400">{KINDS[k].blurb}</div>
-            <div className="mt-3 text-sm font-bold text-accent">+ Start a game</div>
-          </button>
-        ))}
+            <Lightning size={38} weight="duotone" className="text-sky-400" />
+            <div className="mt-2 text-xl font-black text-white">Reaction Race</div>
+            <div className="text-sm text-zinc-400">Solo. Beat the leaderboard.</div>
+            <div className="mt-3 text-sm font-bold text-sky-400">Play now →</div>
+          </Link>
+        </motion.div>
       </section>
-      {err && <p className="px-4 text-sm text-red-400">{err}</p>}
 
-      {mine.length > 0 && (
-        <>
-          <h2 className="px-4 pt-4 pb-2 text-sm font-bold tracking-widest text-zinc-500 uppercase">Your games</h2>
-          {mine.map((g) => <Row key={g.id} g={g} cta="Resume" />)}
-        </>
-      )}
-      <h2 className="px-4 pt-4 pb-2 text-sm font-bold tracking-widest text-zinc-500 uppercase">Open games</h2>
+      {mine.length > 0 && (<><H>Your games</H>{mine.map((g) => <Row key={g.id} g={g} cta="Resume" />)}</>)}
+      <H>Open games</H>
       {open.length === 0 && <p className="px-4 pb-4 text-zinc-500">No open games. Start one and wait for a challenger.</p>}
       {open.map((g) => <Row key={g.id} g={g} cta="Join" />)}
-      {recent.length > 0 && (
-        <>
-          <h2 className="px-4 pt-4 pb-2 text-sm font-bold tracking-widest text-zinc-500 uppercase">Recently finished</h2>
-          {recent.map((g) => <Row key={g.id} g={g} cta="View" />)}
-        </>
-      )}
+      {recent.length > 0 && (<><H>Recently finished</H>{recent.map((g) => <Row key={g.id} g={g} cta="View" />)}</>)}
     </>
   );
 }

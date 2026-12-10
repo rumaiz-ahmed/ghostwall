@@ -2,17 +2,20 @@
 
 Anonymous, real-time social app. No sign-up: open the site, get a random ghost name and avatar, and jump in.
 
-- **Wall**: X-style feed with threads, replies and likes, plus a pinned live Hot Take vote
-- **Chats**: private 1:1 messages, delivered in real time
-- **Games**: multiplayer Tic-Tac-Toe and Rock Paper Scissors with a live lobby
-- **Profiles**: pick an avatar, see a ghost's posts, message them
+- **Wall**: X-style feed (For you / Following) with threads, replies, likes, hashtags, share and delete, plus a pinned live Hot Take vote
+- **Search and trending**: find posts, #hashtags and ghosts; trending tags in the right rail
+- **Notifications**: likes, replies and follows, with unread badges
+- **Chats**: private 1:1 messages with online presence, typing indicator and unread markers
+- **Games**: multiplayer Tic-Tac-Toe, Connect Four and Rock Paper Scissors with a live lobby, plus a solo Reaction Race leaderboard
+- **Profiles**: avatar, bio, follow/unfollow, follower counts, posts and replies tabs
+- **UI**: Phosphor icons and Motion animations throughout
 - **/screen**: projector view with QR code, live vote bar and live feed
 
 Stack: Next.js (App Router), Tailwind, Supabase (anonymous auth + Realtime), t3-env.
 
 ## Setup
 1. Supabase: Authentication > Providers > enable **Anonymous sign-ins**.
-2. Run `supabase/schema.sql`, then `supabase/schema_v2.sql` in the SQL editor.
+2. Run `supabase/schema.sql`, `schema_v2.sql`, then `schema_v3.sql` in the SQL editor.
 3. Copy `.env.example` to `.env.local` and fill in the three values.
 4. `npm install && npm run dev`
 

@@ -14,7 +14,7 @@ export type Post = {
 };
 
 // parentId: null = top-level posts, string = replies to that post, undefined = any
-export type PostFilter = { parentId?: string | null; userId?: string; userIds?: string[] };
+export type PostFilter = { parentId?: string | null; userId?: string; userIds?: string[]; replies?: boolean };
 
 const SELECT = "*, profiles(display_name, avatar)";
 
@@ -23,6 +23,7 @@ export function usePosts(filter: PostFilter, ready = true, channelKey = "feed") 
   const [loaded, setLoaded] = useState(false);
   const { parentId, userId } = filter;
   const userIds = filter.userIds;
+  const onlyReplies = !!filter.replies;
   const idsKey = userIds ? userIds.join(",") : null;
   const asc = typeof parentId === "string";
   const limit = asc ? 200 : 50;
@@ -30,9 +31,10 @@ export function usePosts(filter: PostFilter, ready = true, channelKey = "feed") 
   const matches = useCallback(
     (p: Post) =>
       (parentId === undefined || p.parent_id === parentId) &&
+      (!onlyReplies || p.parent_id !== null) &&
       (!userId || p.user_id === userId) &&
       (idsKey === null || idsKey.split(",").includes(p.user_id)),
-    [parentId, userId, idsKey],
+    [parentId, userId, idsKey, onlyReplies],
   );
 
   useEffect(() => {
@@ -49,6 +51,7 @@ export function usePosts(filter: PostFilter, ready = true, channelKey = "feed") 
     let q = supabase.from("posts").select(SELECT);
     if (parentId === null) q = q.is("parent_id", null);
     else if (typeof parentId === "string") q = q.eq("parent_id", parentId);
+    if (onlyReplies) q = q.not("parent_id", "is", null);
     if (userId) q = q.eq("user_id", userId);
     if (idsKey) q = q.in("user_id", idsKey.split(","));
     q.order("created_at", { ascending: asc })
@@ -68,7 +71,7 @@ export function usePosts(filter: PostFilter, ready = true, channelKey = "feed") 
       });
 
     const channel = supabase
-      .channel(`posts-${channelKey}-${parentId ?? "top"}-${userId ?? "all"}-${idsKey ? "f" : "x"}`)
+      .channel(`posts-${channelKey}-${parentId ?? "top"}-${userId ?? "all"}-${idsKey ? "f" : "x"}-${onlyReplies ? "r" : "p"}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "posts" }, async (payload) => {
         const raw = payload.new as Post;
         if (!matches(raw)) return;
@@ -91,7 +94,7 @@ export function usePosts(filter: PostFilter, ready = true, channelKey = "feed") 
       active = false;
       supabase.removeChannel(channel);
     };
-  }, [ready, parentId, userId, idsKey, asc, limit, matches, channelKey]);
+  }, [ready, parentId, userId, idsKey, onlyReplies, asc, limit, matches, channelKey]);
 
   return { posts, loaded };
 }

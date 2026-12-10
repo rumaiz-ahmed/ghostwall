@@ -7,6 +7,8 @@ import { useGhost } from "@/hooks/useGhost";
 import { Feed } from "@/components/Feed";
 import { HotTake } from "@/components/HotTake";
 import { Logo } from "@/components/Logo";
+import { motion } from "motion/react";
+import { ArrowRight } from "@phosphor-icons/react";
 
 export default function ScreenPage() {
   const { ghost, error } = useGhost();
@@ -49,12 +51,13 @@ export default function ScreenPage() {
         </div>
       </aside>
 
-      <button
+      <motion.button
+        whileTap={{ scale: 0.92 }}
         onClick={nextTake}
-        className="fixed right-4 bottom-4 rounded-full border border-white/20 px-4 py-1.5 text-sm text-zinc-400 opacity-40 transition hover:opacity-100"
+        className="fixed right-4 bottom-4 flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-1.5 text-sm text-zinc-400 opacity-40 transition hover:opacity-100"
       >
-        Next take →
-      </button>
+        Next take <ArrowRight size={14} weight="bold" />
+      </motion.button>
     </main>
   );
 }
