@@ -1,5 +1,7 @@
 # Ghostwall 👻
 
+[![GitHub](https://img.shields.io/badge/GitHub-rumaiz--ahmed%2Fghostwall-black?logo=github)](https://github.com/rumaiz-ahmed/ghostwall) ![License](https://img.shields.io/badge/license-MIT-green)
+
 Anonymous, real-time social app. No sign-up: open the site, get a random ghost name and avatar, and jump in.
 
 - **Wall**: X-style feed (For you / Following) with threads, replies, likes, hashtags, share and delete, plus a pinned live Hot Take vote

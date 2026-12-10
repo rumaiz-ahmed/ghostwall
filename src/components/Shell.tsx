@@ -9,6 +9,8 @@ import {
   Bell,
   ChatCircle,
   Crown,
+  GithubLogo,
+  Star,
   GameController,
   Ghost,
   House,
@@ -201,6 +203,17 @@ export function PageHeader({
       )}
       <h1 className="flex-1 truncate text-xl font-black text-white">{title}</h1>
       {right}
+      <a
+        href="https://github.com/rumaiz-ahmed/ghostwall"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="Open source on GitHub"
+        className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/20 px-3 py-1.5 text-xs font-bold text-white transition hover:border-accent hover:text-accent active:scale-95"
+      >
+        <GithubLogo size={18} weight="fill" />
+        <span className="hidden sm:inline">Open source</span>
+        <Star size={14} weight="fill" className="text-amber-300" />
+      </a>
     </header>
   );
 }

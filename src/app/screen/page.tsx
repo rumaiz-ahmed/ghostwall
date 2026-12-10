@@ -6,6 +6,7 @@ import { getSupabase } from "@/lib/supabase";
 import { useGhost } from "@/hooks/useGhost";
 import { Feed } from "@/components/Feed";
 import { HotTake } from "@/components/HotTake";
+import { GithubLogo } from "@phosphor-icons/react";
 import { Logo } from "@/components/Logo";
 import { motion } from "motion/react";
 import { ArrowRight } from "@phosphor-icons/react";
@@ -29,6 +30,8 @@ export default function ScreenPage() {
   }
 
   return (
+    <>
+    <a href="https://github.com/rumaiz-ahmed/ghostwall" target="_blank" rel="noopener noreferrer" className="fixed top-4 right-5 z-30 flex items-center gap-2 rounded-full border border-white/20 bg-black/60 px-4 py-2 text-sm font-bold text-white backdrop-blur hover:border-accent"><GithubLogo size={20} weight="fill" /> Open source on GitHub</a>
     <main className="grid h-screen grid-cols-[22%_1fr_28%] gap-10 overflow-hidden p-10">
       <aside className="flex flex-col items-center justify-center gap-8 text-center">
         <Logo big />
@@ -59,5 +62,6 @@ export default function ScreenPage() {
         Next take <ArrowRight size={14} weight="bold" />
       </motion.button>
     </main>
+    </>
   );
 }
