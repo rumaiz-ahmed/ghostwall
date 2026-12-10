@@ -3,6 +3,7 @@
 import { useGhost } from "@/hooks/useGhost";
 import { Feed } from "@/components/Feed";
 import { Composer } from "@/components/Composer";
+import { HotTake } from "@/components/HotTake";
 import { Logo } from "@/components/Logo";
 
 export default function Home() {
@@ -22,6 +23,8 @@ export default function Home() {
           Couldn&apos;t join: {error}
         </p>
       )}
+
+      <HotTake ghostId={ghost?.id} ready={!!ghost} />
 
       {ghost && <Composer ghost={ghost} />}
       <Feed ready={!!ghost} />
