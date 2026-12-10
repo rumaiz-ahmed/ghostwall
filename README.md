@@ -17,7 +17,7 @@ Stack: Next.js (App Router), Tailwind, Supabase (anonymous auth + Realtime), t3-
 
 ## Setup
 1. Supabase: Authentication > Providers > enable **Anonymous sign-ins**.
-2. Run `supabase/schema.sql`, `schema_v2.sql`, `schema_v3.sql`, then `schema_v4.sql` in the SQL editor.
+2. Run `supabase/schema.sql`, `schema_v2.sql`, `schema_v3.sql`, `schema_v4.sql`, then `schema_v5.sql` in the SQL editor.
    Optional: run `supabase/seed.sql` for 12 fictional ghosts with posts and likes (`unseed.sql` removes them).
 3. Copy `.env.example` to `.env.local` and fill in the three values.
 4. `npm install && npm run dev`

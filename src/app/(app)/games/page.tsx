@@ -4,12 +4,19 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { ArrowRight, Lightning } from "@phosphor-icons/react";
+import { ArrowRight, Keyboard, Lightning, Ghost, SquaresFour } from "@phosphor-icons/react";
 import { useGhostCtx } from "@/context/Ghost";
 import { useToast } from "@/context/Toast";
 import { PageHeader } from "@/components/Shell";
 import { getSupabase } from "@/lib/supabase";
 import { initialState, KINDS, type Game, type Kind } from "@/lib/games";
+
+const SOLO = [
+  { href: "/games/reaction", title: "Reaction Race", blurb: "Solo. Fastest tap wins.", icon: Lightning, color: "#38bdf8" },
+  { href: "/games/memory", title: "Memory Match", blurb: "Solo. Fewest moves wins.", icon: SquaresFour, color: "#f472b6" },
+  { href: "/games/whack", title: "Whack-a-Ghost", blurb: "Solo. 30 seconds, dodge bombs.", icon: Ghost, color: "#a3e635" },
+  { href: "/games/typing", title: "Typing Sprint", blurb: "Solo. Highest WPM wins.", icon: Keyboard, color: "#fb923c" },
+];
 
 export default function GamesPage() {
   const { ghost } = useGhostCtx();
@@ -112,24 +119,24 @@ export default function GamesPage() {
             </motion.button>
           );
         })}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.21, type: "spring", stiffness: 300, damping: 24 }}
-          whileHover={{ y: -4 }}
-          whileTap={{ scale: 0.97 }}
-        >
-          <Link
-            href="/games/reaction"
-            className="block h-full rounded-3xl border border-sky-400/40 p-5"
-            style={{ background: "linear-gradient(135deg, #38bdf814, transparent)" }}
+        {SOLO.map((g, i) => (
+          <motion.div
+            key={g.href}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.21 + i * 0.05, type: "spring", stiffness: 300, damping: 24 }}
+            whileHover={{ y: -4 }}
+            whileTap={{ scale: 0.97 }}
           >
-            <Lightning size={38} weight="duotone" className="text-sky-400" />
-            <div className="mt-2 text-xl font-black text-white">Reaction Race</div>
-            <div className="text-sm text-zinc-400">Solo. Beat the leaderboard.</div>
-            <div className="mt-3 text-sm font-bold text-sky-400">Play now →</div>
-          </Link>
-        </motion.div>
+            <Link href={g.href} className="block h-full rounded-3xl border p-5"
+              style={{ borderColor: `${g.color}66`, background: `linear-gradient(135deg, ${g.color}14, transparent)` }}>
+              <g.icon size={38} weight="duotone" style={{ color: g.color }} />
+              <div className="mt-2 text-xl font-black text-white">{g.title}</div>
+              <div className="text-sm text-zinc-400">{g.blurb}</div>
+              <div className="mt-3 text-sm font-bold" style={{ color: g.color }}>Play now →</div>
+            </Link>
+          </motion.div>
+        ))}
       </section>
 
       {mine.length > 0 && (<><H>Your games</H>{mine.map((g) => <Row key={g.id} g={g} cta="Resume" />)}</>)}
