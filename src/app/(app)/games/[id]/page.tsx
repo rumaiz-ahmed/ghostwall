@@ -158,7 +158,7 @@ function Rps({ game, role, update }: Props) {
   const mine = role === "host" ? game.host_move : role === "guest" ? game.guest_move : null;
   const both = !!game.host_move && !!game.guest_move;
   const result = both ? rpsRound(game.host_move!, game.guest_move!) : null;
-  const icon = (m: string | null) => RPS.find((r) => r.id === m)?.icon ?? "❔";
+  const icon = (m: string | null) => RPS.find((r) => r.id === m)?.icon ?? "🤔";
 
   function pick(choice: string) {
     if (!role || mine || game.status !== "playing") return;
