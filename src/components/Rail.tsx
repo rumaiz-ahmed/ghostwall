@@ -114,6 +114,18 @@ export function Rail() {
           </Link>
         ))}
       </section>
+
+      <a
+        href="https://supabase.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="block rounded-3xl border border-emerald-400/30 bg-gradient-to-br from-emerald-400/[0.10] to-transparent p-4 transition hover:border-emerald-300/60"
+      >
+        <div className="text-xs font-bold tracking-widest text-emerald-300 uppercase">Supabase Builder Day · Dec 10, 2026</div>
+        <p className="mt-1 text-sm text-zinc-300">
+          A project built to show off what Supabase can do: anonymous auth, Postgres + RLS, Realtime, presence and broadcast.
+        </p>
+      </a>
     </aside>
   );
 }

@@ -17,6 +17,16 @@ Anonymous, real-time social app. No sign-up: open the site, get a random ghost n
 
 Stack: Next.js (App Router), Tailwind, Supabase (anonymous auth + Realtime), t3-env.
 
+## About this project
+
+Built for **Supabase Builder Day, December 10, 2026**, as a showcase of what Supabase can do in one app:
+
+- **Anonymous auth**: no sign-up, every visitor gets a real session
+- **Postgres + Row Level Security**: posts, likes, follows, DMs and games, all protected per user
+- **Realtime**: live feeds, vote bars, game moves and leaderboards via `postgres_changes`
+- **Presence and Broadcast**: who is online and typing indicators
+- **SQL functions (RPC)**: the Ghost of the Day leaderboard
+
 ## Setup
 1. Supabase: Authentication > Providers > enable **Anonymous sign-ins**.
 2. Run `supabase/schema.sql`, `schema_v2.sql`, `schema_v3.sql`, `schema_v4.sql`, then `schema_v5.sql` in the SQL editor.

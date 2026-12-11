@@ -62,6 +62,7 @@ export default function ScreenPage() {
         Next take <ArrowRight size={14} weight="bold" />
       </motion.button>
     </main>
+    <div className="fixed bottom-4 left-10 z-30 text-sm font-bold tracking-widest text-emerald-300 uppercase">Supabase Builder Day · Dec 10, 2026 · Built to show off Supabase</div>
     </>
   );
 }
